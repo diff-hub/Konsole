@@ -289,6 +289,11 @@ void ViewManager::setupActions()
     collection->setDefaultShortcut(action, QKeySequence(Qt::CTRL | Qt::Key_Tab));
     collection->addAction(QStringLiteral("last-used-tab"), action);
 
+    action = new QAction(i18nc("@action Shortcut entry", "Search Tabs"), this);
+    action->setIcon(QIcon::fromTheme(QStringLiteral("quickopen")));
+    connect(action, &QAction::triggered, _viewContainer, &TabbedViewContainer::searchTabs);
+    collection->addAction(QStringLiteral("search-tabs"), action);
+
     action = new QAction(i18nc("@action Shortcut entry", "Toggle Between Two Tabs"), this);
     connect(action, &QAction::triggered, this, &Konsole::ViewManager::toggleTwoViews);
     collection->addAction(QStringLiteral("toggle-two-tabs"), action);
