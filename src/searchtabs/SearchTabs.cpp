@@ -20,6 +20,8 @@
 
 // Konsole
 #include "KonsoleSettings.h"
+#include "terminalDisplay/TerminalDisplay.h"
+#include "widgets/ViewSplitter.h"
 
 using namespace Konsole;
 
@@ -208,6 +210,7 @@ bool SearchTabs::eventFilter(QObject *obj, QEvent *event)
         if (keyEvent->key() == Qt::Key_Escape) {
             hide();
             deleteLater();
+            focusActiveTerminal();
             return true;
         }
     }
@@ -255,12 +258,26 @@ void SearchTabs::slotReturnPressed()
     // switch to tab using the unique ViewProperties identifier
     // (the view identifier is off by 1)
     const QModelIndex index = m_listView->currentIndex();
-    m_viewManager->setCurrentView(index.data(SearchTabsModel::View).toInt() - 1);
+    const int viewId = index.data(SearchTabsModel::View).toInt() - 1;
 
+    // hide first: hiding the focused popup moves focus elsewhere,
+    // so the selected pane must take focus afterwards
     hide();
     deleteLater();
 
-    window()->setFocus();
+    // setCurrentView() switches to the pane's tab and focuses that pane
+    if (!m_viewManager->setCurrentView(viewId)) {
+        focusActiveTerminal();
+    }
+}
+
+void SearchTabs::focusActiveTerminal()
+{
+    if (auto splitter = m_viewManager->activeContainer()->activeViewSplitter()) {
+        if (auto view = splitter->activeTerminalDisplay()) {
+            view->setFocus(Qt::OtherFocusReason);
+        }
+    }
 }
 
 void SearchTabs::updateViewGeometry()

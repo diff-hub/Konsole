@@ -48,6 +48,11 @@ private:
      */
     void slotReturnPressed();
 
+    /**
+     * Give keyboard focus back to the active pane of the current tab
+     */
+    void focusActiveTerminal();
+
 private:
     ViewManager *m_viewManager;
 
